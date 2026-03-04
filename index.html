@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Code Optimization Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --accent-primary: #58a6ff;
+            --accent-secondary: #f78166;
+            --accent-tertiary: #7ee787;
+            --accent-quaternary: #d2a8ff;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --border-color: #30363d;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --glow: 0 0 20px rgba(88, 166, 255, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            height: 60px;
+            background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-quaternary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-quaternary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Control Bar */
+        .control-bar {
+            height: 50px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            flex-shrink: 0;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .language-select {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease-out;
+        }
+
+        .language-select:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .language-select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: var(--glow);
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, var(--accent-primary), #4090e0);
+            border: none;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--glow);
+        }
+
+        .analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        .analyze-btn.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .analyze-btn .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel:first-child {
+            border-right: 1px solid var(--border-color);
+        }
+
+        .panel-header {
+            height: 40px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow: auto;
+            background: var(--bg-primary);
+        }
+
+        /* Code Editor */
+        .CodeMirror {
+            height: 100% !important;
+            font-family: 'JetBrains Mono', monospace !important;
+            font-size: 13px !important;
+            background: var(--bg-primary) !important;
+        }
+
+        .CodeMirror-gutters {
+            background: var(--bg-secondary) !important;
+            border-right: 1px solid var(--border-color) !important;
+        }
+
+        .CodeMirror-linenumber {
+            color: var(--text-secondary) !important;
+        }
+
+        .analyzing .panel-content {
+            animation: pulse-border 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { box-shadow: inset 0 0 0 1px var(--border-color); }
+            50% { box-shadow: inset 0 0 0 2px var(--accent-primary), var(--glow); }
+        }
+
+        /* Results Panel */
+        .tabs {
+            display: flex;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease-out;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .tab.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .tab-badge {
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            background: var(--bg-tertiary);
+        }
+
+        .tab.active .tab-badge {
+            background: rgba(88, 166, 255, 0.2);
+            color: var(--accent-primary);
+        }
+
+        .results-content {
+            padding: 16px;
+            overflow-y: auto;
+            height: 100%;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Suggestion Cards */
+        .suggestion-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: all 0.2s ease-out;
+        }
+
+        .suggestion-card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: var(--shadow);
+        }
+
+        .suggestion-card.critical {
+            border-left: 3px solid #f85149;
+        }
+
+        .suggestion-card.warning {
+            border-left: 3px solid var(--accent-secondary);
+        }
+
+        .suggestion-card.info {
+            border-left: 3px solid var(--accent-primary);
+        }
+
+        .suggestion-card.optimized {
+            border-left: 3px solid var(--accent-tertiary);
+        }
+
+        .card-header {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .severity-badge {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .severity-badge.critical {
+            background: rgba(248, 81, 73, 0.2);
+            color: #f85149;
+        }
+
+        .severity-badge.warning {
+            background: rgba(247, 129, 102, 0.2);
+            color: var(--accent-secondary);
+        }
+
+        .severity-badge.info {
+            background: rgba(88, 166, 255, 0.2);
+            color: var(--accent-primary);
+        }
+
+        .severity-badge.optimized {
+            background: rgba(126, 231, 135, 0.2);
+            color: var(--accent-tertiary);
+        }
+
+        .card-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .card-body {
+            padding: 0 16px 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .card-description {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .code-snippet {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+        }
+
+        .code-snippet .label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .code-snippet code {
+            color: var(--text-primary);
+        }
+
+        .code-snippet .highlight {
+            color: var(--accent-secondary);
+        }
+
+        .code-snippet .suggestion {
+            color: var(--accent-tertiary);
+        }
+
+        /* Overview Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-value.critical { color: #f85149; }
+        .stat-value.warning { color: var(--accent-secondary); }
+        .stat-value.info { color: var(--accent-primary); }
+        .stat-value.optimized { color: var(--accent-tertiary); }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Bytecode Display */
+        .bytecode-block {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+        }
+
+        .bytecode-line {
+            display: flex;
+            gap: 16px;
+            padding: 4px 0;
+        }
+
+        .bytecode-offset {
+            color: var(--text-secondary);
+            min-width: 40px;
+        }
+
+        .bytecode-opcode {
+            color: var(--accent-quaternary);
+            min-width: 80px;
+        }
+
+        .bytecode-operand {
+            color: var(--accent-primary);
+        }
+
+        .bytecode-comment {
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .bytecode-warning {
+            background: rgba(247, 129, 102, 0.1);
+            color: var(--accent-secondary);
+        }
+
+        /* JIT Analysis */
+        .jit-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .jit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .jit-method {
+            font-weight: 500;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        .inline-probability {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .probability-bar {
+            width: 100px;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .probability-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease-out;
+        }
+
+        .probability-fill.high { background: var(--accent-tertiary); }
+        .probability-fill.medium { background: var(--accent-secondary); }
+        .probability-fill.low { background: #f85149; }
+
+        .probability-value {
+            font-size: 12px;
+            font-weight: 600;
+            min-width: 40px;
+        }
+
+        /* Memory Layout */
+        .memory-diagram {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .memory-row {
+            display: flex;
+            margin-bottom: 8px;
+        }
+
+        .memory-label {
+            width: 120px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+
+        .memory-bar-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .memory-bar {
+            height: 20px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .memory-segment {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+            color: white;
+            transition: width 0.3s ease-out;
+        }
+
+        .memory-segment.header { background: var(--accent-quaternary); }
+        .memory-segment.data { background: var(--accent-primary); }
+        .memory-segment.padding { background: var(--accent-secondary); opacity: 0.5; }
+
+        .memory-bytes {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-left: 8px;
+        }
+
+        /* Footer */
+        .footer {
+            height: 40px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+
+        .footer-stats {
+            display: flex;
+            gap: 24px;
+        }
+
+        .footer-stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .footer-stat .value {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 40px;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .empty-description {
+            font-size: 14px;
+            max-width: 300px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .panel:first-child {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .panel {
+                flex: none;
+                height: 50%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 0 16px;
+            }
+
+            .logo-text {
+                display: none;
+            }
+
+            .control-bar {
+                padding: 0 16px;
+                flex-wrap: wrap;
+                height: auto;
+                padding: 12px 16px;
+                gap: 12px;
+            }
+
+            .footer {
+                flex-direction: column;
+                height: auto;
+                padding: 12px 16px;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">AI</div>
+            <span class="logo-text">AI Code Optimization Agent</span>
+        </div>
+        <div class="header-actions">
+            <span style="font-size: 12px; color: var(--text-secondary);">Compiler-Level Analysis</span>
+        </div>
+    </header>
+
+    <!-- Control Bar -->
+    <div class="control-bar">
+        <div class="control-group">
+            <select class="language-select" id="languageSelect">
+                <option value="java">Java</option>
+                <option value="cpp">C++</option>
+            </select>
+            <button class="analyze-btn" id="analyzeBtn">
+                <span>Analyze Code</span>
+            </button>
+        </div>
+        <div class="control-group">
+            <button class="analyze-btn" style="background: var(--bg-tertiary);" onclick="loadSampleCode()">
+                <span>Load Sample</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Editor Panel -->
+        <div class="panel" id="editorPanel">
+            <div class="panel-header">
+                <span>Code Editor</span>
+            </div>
+            <div class="panel-content">
+                <textarea id="codeEditor"></textarea>
+            </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="panel" id="resultsPanel">
+            <div class="tabs">
+                <div class="tab active" data-tab="overview">
+                    Overview
+                    <span class="tab-badge" id="overviewBadge">0</span>
+                </div>
+                <div class="tab" data-tab="gc">
+                    GC Pressure
+                    <span class="tab-badge" id="gcBadge">0</span>
+                </div>
+                <div class="tab" data-tab="lockfree">
+                    Lock-Free
+                    <span class="tab-badge" id="lockfreeBadge">0</span>
+                </div>
+                <div class="tab" data-tab="offheap">
+                    Off-Heap
+                    <span class="tab-badge" id="offheapBadge">0</span>
+                </div>
+                <div class="tab" data-tab="deep">
+                    Deep Analysis
+                    <span class="tab-badge" id="deepBadge">0</span>
+                </div>
+            </div>
+            <div class="results-content" id="resultsContent">
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">⚡</div>
+                    <div class="empty-title">Ready to Analyze</div>
+                    <div class="empty-description">Enter your Java or C++ code and click "Analyze Code" to get optimization suggestions</div>
+                </div>
+
+                <!-- Overview Tab -->
+                <div class="tab-content" id="tab-overview">
+                    <div class="stats-grid" id="statsGrid"></div>
+                    <div id="overviewSuggestions"></div>
+                </div>
+
+                <!-- GC Pressure Tab -->
+                <div class="tab-content" id="tab-gc"></div>
+
+                <!-- Lock-Free Tab -->
+                <div class="tab-content" id="tab-lockfree"></div>
+
+                <!-- Off-Heap Tab -->
+                <div class="tab-content" id="tab-offheap"></div>
+
+                <!-- Deep Analysis Tab -->
+                <div class="tab-content" id="tab-deep">
+                    <h3 style="margin-bottom: 16px; color: var(--accent-quaternary);">JVM Memory Layout</h3>
+                    <div id="memoryLayout"></div>
+                    <h3 style="margin: 24px 0 16px; color: var(--accent-quaternary);">Bytecode Inspection</h3>
+                    <div id="bytecodeDisplay"></div>
+                    <h3 style="margin: 24px 0 16px; color: var(--accent-quaternary);">JIT Behavior Prediction</h3>
+                    <div id="jitAnalysis"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-stats">
+            <div class="footer-stat">
+                <span>Analysis Time:</span>
+                <span class="value" id="analysisTime">--</span>
+            </div>
+            <div class="footer-stat">
+                <span>Complexity:</span>
+                <span class="value" id="complexity">--</span>
+            </div>
+            <div class="footer-stat">
+                <span>Est. Memory:</span>
+                <span class="value" id="estMemory">--</span>
+            </div>
+        </div>
+        <div>
+            <span>v1.0.0 | Compiler-Level Analysis</span>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/java/java.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+    <script>
+        // Initialize CodeMirror
+        let editor;
+        const languageSelect = document.getElementById('languageSelect');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const editorPanel = document.getElementById('editorPanel');
+        
+        function initEditor() {
+            editor = CodeMirror.fromTextArea(document.getElementById('codeEditor'), {
+                mode: 'text/x-java',
+                theme: 'material-darker',
+                lineNumbers: true,
+                autoCloseBrackets: true,
+                matchBrackets: true,
+                tabSize: 4,
+                indentWithTabs: false,
+                lineWrapping: true
+            });
+        }
+
+        // Language switching
+        languageSelect.addEventListener('change', function() {
+            const lang = this.value;
+            if (lang === 'java') {
+                editor.setOption('mode', 'text/x-java');
+            } else {
+                editor.setOption('mode', 'text/x-c++src');
+            }
+        });
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Analysis Engine
+        function analyzeCode(code, language) {
+            const results = {
+                gcPressure: [],
+                lockFree: [],
+                offHeap: [],
+                deepAnalysis: {
+                    memoryLayout: [],
+                    bytecode: [],
+                    jit: []
+                }
+            };
+
+            if (!code.trim()) return results;
+
+            // GC Pressure Detection
+            results.gcPressure = detectGCPressure(code, language);
+            
+            // Lock-Free Suggestions
+            results.lockFree = detectLockFree(code, language);
+            
+            // Off-Heap Optimizations
+            results.offHeap = detectOffHeap(code, language);
+            
+            // Deep Analysis
+            results.deepAnalysis = performDeepAnalysis(code, language);
+
+            return results;
+        }
+
+        function detectGCPressure(code, language) {
+            const issues = [];
+            
+            if (language === 'java') {
+                // String concatenation in loop
+                const stringConcatPattern = /for\s*\([^)]*\)\s*\{[\s\S]*?\+\s*=|while\s*\([^)]*\)\s*\{[\s\S]*?\+\s*=/g;
+                let match;
+                const lines = code.split('\n');
+                
+                // Check for StringBuilder usage
+                const hasStringBuilder = /StringBuilder|StringBuffer/.test(code);
+                
+                // Detect string concatenation in loops
+                lines.forEach((line, idx) => {
+                    if (line.includes('+=') && (line.includes('String') || idx > 0 && lines[idx-1].includes('for'))) {
+                        if (!hasStringBuilder) {
+                            issues.push({
+                                severity: 'critical',
+                                title: 'String Concatenation in Loop',
+                                description: 'Using += for string concatenation in a loop creates multiple temporary String objects, causing GC pressure. Each iteration creates a new String object.',
+                                line: idx + 1,
+                                code: line.trim(),
+                                suggestion: 'Use StringBuilder for efficient string concatenation:\nStringBuilder sb = new StringBuilder();\nfor (...) {\n    sb.append(i);\n}\nString result = sb.toString();'
+                            });
+                        }
+                    }
+                });
+
+                // Boxing/Unboxing detection
+                if (/Integer\.|Long\.|Double\.|Float\.|Boolean\.|Character\./.test(code) && /for\s*\(/.test(code)) {
+                    issues.push({
+                        severity: 'warning',
+                        title: 'Potential Boxing/Unboxing in Loop',
+                        description: 'Primitive wrapper class operations in loops can cause unnecessary autoboxing, creating temporary objects that trigger GC.',
+                        line: 1,
+                        code: 'for (int i = 0; i < n; i++) {\n    Integer idx = i; // boxing\n}',
+                        suggestion: 'Use primitive types directly or consider using IntStream for bulk operations.'
+                    });
+                }
+
+                // Large array creation
+                if (/new\s+\w+\[\d+\]/.test(code)) {
+                    const arrayMatches = code.match(/new\s+(\w+)\[(\d+)\]/g);
+                    if (arrayMatches) {
+                        arrayMatches.forEach(match => {
+                            const size = parseInt(match.match(/\d+/)[0]);
+                            if (size > 10000) {
+                                issues.push({
+                                    severity: 'warning',
+                                    title: 'Large Array Allocation',
+                                    description: `Large array allocation of ${size} elements may cause GC pauses. Consider lazy initialization or off-heap storage.`,
+                                    line: 1,
+                                    code: match,
+                                    suggestion: 'Consider using ByteBuffer.allocateDirect() or memory-mapped files for large data.'
+                                });
+                            }
+                        });
+                    }
+                }
+
+                // WeakReference/SoftReference in cache
+                if (/WeakHashMap|WeakReference|SoftReference/.test(code)) {
+                    issues.push({
+                        severity: 'info',
+                        title: 'Reference Type Consideration',
+                        description: 'Using WeakReference/SoftReference for caching can lead to unpredictable behavior depending on GC pressure.',
+                        line: 1,
+                        code: 'WeakHashMap<Key, Value> cache = new WeakHashMap<>();',
+                        suggestion: 'Consider using a proper cache library like Caffeine or Guava Cache for better control.'
+                    });
+                }
+
+                // Finalizer detection
+                if (/void\s+finalize\s*\(/.test(code)) {
+                    issues.push({
+                        severity: 'warning',
+                        title: 'Finalizer Usage Detected',
+                        description: 'Using finalize() is unpredictable and can cause memory leaks. The object may not be garbage collected when expected.',
+                        line: 1,
+                        code: 'protected void finalize() throws Throwable {}',
+                        suggestion: 'Use try-with-resources or explicit cleanup methods instead.'
+                    });
+                }
+            } else if (language === 'cpp') {
+                // C++ memory issues
+                if (/new\s+\w+/.test(code) && !/shared_ptr|unique_ptr/.test(code)) {
+                    issues.push({
+                        severity: 'warning',
+                        title: 'Raw Pointer Usage',
+                        description: 'Using raw new/delete can lead to memory leaks. Consider using smart pointers.',
+                        line: 1,
+                        code: 'T* ptr = new T();',
+                        suggestion: 'Use std::unique_ptr or std::shared_ptr for automatic memory management.'
+                    });
+                }
+
+                // Vector in loop
+                if (/for.*\{[\s\S]*push_back/.test(code)) {
+                    issues.push({
+                        severity: 'info',
+                        title: 'Vector Reserve Suggestion',
+                        description: 'If the final size is known, reserving capacity can improve performance by avoiding reallocations.',
+                        line: 1,
+                        code: 'std::vector<T> vec;\nfor (...) { vec.push_back(...); }',
+                        suggestion: 'Use vec.reserve(n) before the loop if the size is known.'
+                    });
+                }
+            }
+
+            return issues;
+        }
+
+        function detectLockFree(code, language) {
+            const suggestions = [];
+
+            if (language === 'java') {
+                // Synchronized counter
+                if (/synchronized.*\+\+|synchronized.*increment|synchronized\s*void\s+\w*[Ii]ncrement/.test(code)) {
+                    suggestions.push({
+                        severity: 'critical',
+                        title: 'Lock-Free Counter Replacement',
+                        description: 'Using synchronized for a simple counter creates contention. Atomic classes use CAS (Compare-And-Swap) operations for lock-free concurrency.',
+                        line: 1,
+                        code: 'private long count = 0;\npublic synchronized void increment() { count++; }',
+                        suggestion: 'private AtomicLong count = new AtomicLong(0);\npublic void increment() { count.incrementAndGet(); }'
+                    });
+                }
+
+                // ConcurrentHashMap suggestion
+                if (/synchronized\s*\(/.test(code) && /Map|HashMap/.test(code)) {
+                    suggestions.push({
+                        severity: 'warning',
+                        title: 'Concurrent Map Access',
+                        description: 'Using synchronized blocks for map access can be replaced with ConcurrentHashMap for better concurrent performance.',
+                        line: 1,
+                        code: 'synchronized(map) { map.put(key, value); }',
+                        suggestion: 'ConcurrentHashMap<String, Value> map = new ConcurrentHashMap<>();\nmap.put(key, value); // Thread-safe without synchronization'
+                    });
+                }
+
+                // Lock usage
+                if (/Lock\s+\w+\s*=\s*new\s+ReentrantLock|private\s+final\s+Lock/.test(code)) {
+                    suggestions.push({
+                        severity: 'info',
+                        title: 'Consider StampedLock',
+                        description: 'For read-heavy workloads, StampedLock can provide better performance than ReentrantLock with optimistic reads.',
+                        line: 1,
+                        code: 'Lock lock = new ReentrantLock();\nlock.lock();\n// read operation\nlock.unlock();',
+                        suggestion: 'StampedLock lock = new StampedLock();\nlong stamp = lock.tryOptimisticRead();\n// read operation\nif (!lock.validate(stamp)) { stamp = lock.readLock(); try { ... } finally { lock.unlockRead(stamp); } }'
+                    });
+                }
+
+                // ArrayList in multi-threaded context
+                if (/ArrayList/.test(code) && /synchronized|thread|concurrent/i.test(code)) {
+                    suggestions.push({
+                        severity: 'warning',
+                        title: 'Thread-Safe List Replacement',
+                        description: 'ArrayList is not thread-safe. Using synchronized blocks or Collections.synchronizedList adds overhead.',
+                        line: 1,
+                        code: 'List<T> list = Collections.synchronizedList(new ArrayList<>());',
+                        suggestion: 'Use CopyOnWriteArrayList for read-heavy workloads or ConcurrentLinkedQueue for FIFO operations.'
+                    });
+                }
+
+                // BlockingQueue suggestion
+                if (/wait\(\)|notify\(\)/.test(code)) {
+                    suggestions.push({
+                        severity: 'info',
+                        title: 'Use Concurrent Utilities',
+                        description: 'Manual wait/notify can be error-prone. Consider using java.util.concurrent utilities.',
+                        line: 1,
+                        code: 'while (queue.isEmpty()) { wait(); }',
+                        suggestion: 'Use BlockingQueue implementations: BlockingQueue<T> queue = new LinkedBlockingQueue<>();\nT item = queue.take(); // Blocks until item available'
+                    });
+                }
+            } else if (language === 'cpp') {
+                // Mutex for simple operations
+                if (/std::mutex/.test(code)) {
+                    suggestions.push({
+                        severity: 'warning',
+                        title: 'Consider Lock-Free Alternatives',
+                        description: 'For simple counters or flags, consider atomic operations instead of mutexes.',
+                        line: 1,
+                        code: 'std::mutex mtx;\nmtx.lock();\ncounter++;\nmtx.unlock();',
+                        suggestion: 'std::atomic<int> counter(0);\ncounter.fetch_add(1); // Lock-free'
+                    });
+                }
+
+                // Thread without join
+                if (/std::thread/.test(code) && !/\.join\(\)/.test(code)) {
+                    suggestions.push({
+                        severity: 'warning',
+                        title: 'Thread Resource Management',
+                        description: 'Detached threads can lead to resource leaks if not properly managed.',
+                        line: 1,
+                        code: 'std::thread t(func);\nt.detach();',
+                        suggestion: 'Always join threads or use RAII wrappers like std::jthread (C++20).'
+                    });
+                }
+            }
+
+            return suggestions;
+        }
+
+        function detectOffHeap(code, language) {
+            const suggestions = [];
+
+            if (language === 'java') {
+                // Large data structures
+                if (/new\s+(?:ArrayList|HashMap|HashSet|LinkedList)<.*>\(\)/.test(code)) {
+                    const sizeMatch = code.match(/new\s+\w+\[\s*(\d+)\s*\]/);
+                    if (sizeMatch && parseInt(sizeMatch[1]) > 1000) {
+                        suggestions.push({
+                            severity: 'warning',
+                            title: 'Off-Heap Storage Consideration',
+                            description: 'Large collections can cause GC pressure. Off-heap storage can reduce GC overhead significantly.',
+                            line: 1,
+                            code: 'List<Byte> data = new ArrayList<>(); // On-heap',
+                            suggestion: '// Off-heap alternatives:\n// 1. ByteBuffer.allocateDirect(size)\n// 2. Memory-mapped files (MappedByteBuffer)\n// 3. Ignite/MapDB for large datasets'
+                        });
+                    }
+                }
+
+                // Cache-like structures
+                if (/static\s+(?:final\s+)?Map|Cache/i.test(code)) {
+                    suggestions.push({
+                        severity: 'info',
+                        title: 'Cache Optimization',
+                        description: 'For large caches, consider off-heap caching solutions to avoid GC impact.',
+                        line: 1,
+                        code: 'static Map<Key, Value> cache = new HashMap<>();',
+                        suggestion: '// Off-heap caches:\n// - Hazelcast/Redis for distributed\n// - MapDB for single JVM off-heap\n// - HugeCache for large in-memory cache'
+                    });
+                }
+
+                // Direct buffer suggestion
+                if (/new\s+byte\[\d+\]/.test(code)) {
+                    const byteMatch = code.match(/new\s+byte\[\s*(\d+)\s*\]/);
+                    if (byteMatch && parseInt(byteMatch[1]) > 8192) {
+                        suggestions.push({
+                            severity: 'info',
+                            title: 'Direct ByteBuffer for Large Buffers',
+                            description: 'For buffers larger than 8KB, DirectByteBuffer can be more efficient as it avoids heap allocation overhead.',
+                            line: 1,
+                            code: 'byte[] buffer = new byte[100000]; // Heap allocation',
+                            suggestion: 'ByteBuffer buffer = ByteBuffer.allocateDirect(100000);\n// Allocated in native memory, managed by GC but not in heap'
+                        });
+                    }
+                }
+
+                // Unsafe usage suggestion
+                if (/sun\.misc\.Unsafe|VarHandle/.test(code)) {
+                    suggestions.push({
+                        severity: 'info',
+                        title: 'Low-Level Memory Access',
+                        description: 'Using VarHandle (Java 9+) provides a modern, supported way to perform low-level memory operations.',
+                        line: 1,
+                        code: '// Old approach\nField f = sun.misc.Unsafe.getUnsafe();',
+                        suggestion: '// Modern approach (Java 9+)\nVarHandle handle = MethodHandles.arrayElementVarHandle(byte[].class);\nhandle.get(bytes, index);'
+                    });
+                }
+            } else if (language === 'cpp') {
+                // Large stack allocations
+                if (/int\s+\w+\[\d+\]/.test(code)) {
+                    const sizeMatch = code.match(/int\s+\w+\[\s*(\d+)\s*\]/);
+                    if (sizeMatch && parseInt(sizeMatch[1]) > 10000) {
+                        suggestions.push({
+                            severity: 'warning',
+                            title: 'Stack Allocation Warning',
+                            description: 'Large arrays on the stack can cause stack overflow. Consider heap allocation.',
+                            line: 1,
+                            code: 'int largeArray[100000]; // Stack allocation',
+                            suggestion: 'std::vector<int> largeArray(100000); // Heap allocation\n// or\nint* largeArray = new int[100000]; // Manual heap'
+                        });
+                    }
+                }
+
+                // mmap suggestion
+                if (/new\s+char\[\d+\]/.test(code)) {
+                    suggestions.push({
+                        severity: 'info',
+                        title: 'Memory-Mapped Files',
+                        description: 'For very large data, consider memory-mapped files for efficient I/O and memory management.',
+                        line: 1,
+                        code: 'char* data = new char[HUGE_SIZE];',
+                        suggestion: '// Use mmap for large files:\n#include <sys/mman.h>\nint fd = open("file", O_RDONLY);\nvoid* data = mmap(nullptr, size, PROT_READ, MAP_PRIVATE, fd, 0);'
+                    });
+                }
+            }
+
+            return suggestions;
+        }
+
+        function performDeepAnalysis(code, language) {
+            const analysis = {
+                memoryLayout: [],
+                bytecode: [],
+                jit: []
+            };
+
+            if (language !== 'java') {
+                // Only JVM-based deep analysis for Java
+                return analysis;
+            }
+
+            // Memory Layout Analysis
+            const classMatch = code.match(/class\s+(\w+)/);
+            const className = classMatch ? classMatch[1] : 'UnknownClass';
+            
+            // Simulate memory layout analysis
+            analysis.memoryLayout.push({
+                className: className,
+                objectHeader: 12, // 12 bytes on 64-bit JVM with compressed oops
+                fields: estimateFields(code),
+                padding: calculatePadding(code),
+                totalSize: estimateObjectSize(code)
+            });
+
+            // Bytecode Inspection (simulated)
+            const methods = extractMethods(code);
+            methods.forEach(method => {
+                analysis.bytecode.push({
+                    name: method.name,
+                    bytecode: generateBytecode(method),
+                    warnings: detectBytecodeIssues(method)
+                });
+            });
+
+            // JIT Analysis (simulated)
+            analysis.jit = predictJITBehavior(code);
+
+            return analysis;
+        }
+
+        function estimateFields(code) {
+            const fields = [];
+            const fieldPattern = /(private|public|protected)?\s+(static\s+)?(final\s+)?(\w+)\s+(\w+)\s*=/g;
+            let match;
+            
+            while ((match = fieldPattern.exec(code)) !== null) {
+                const [, visibility, isStatic, isFinal, type, name] = match;
+                fields.push({
+                    type: type,
+                    name: name,
+                    size: getTypeSize(type),
+                    isStatic: !!isStatic,
+                    isFinal: !!isFinal
+                });
+            }
+            
+            return fields;
+        }
+
+        function getTypeSize(type) {
+            const sizes = {
+                'int': 4, 'long': 8, 'double': 8, 'float': 4,
+                'byte': 1, 'short': 2, 'char': 2, 'boolean': 1,
+                'String': 4, 'Object': 4, 'int[]': 4, 'long[]': 4
+            };
+            return sizes[type] || 4;
+        }
+
+        function calculatePadding(code) {
+            // Simulate padding calculation
+            let totalSize = 12; // object header
+            const fields = estimateFields(code);
+            
+            fields.forEach(field => {
+                totalSize += field.size;
+            });
+            
+            // Padding to 8-byte alignment
+            const padding = (8 - (totalSize % 8)) % 8;
+            return padding;
+        }
+
+        function estimateObjectSize(code) {
+            let size = 12; // header
+            const fields = estimateFields(code);
+            fields.forEach(f => size += f.size);
+            size += calculatePadding(code);
+            return size;
+        }
+
+        function extractMethods(code) {
+            const methods = [];
+            const methodPattern = /(public|private|protected)?\s+(static\s+)?\s*(\w+)\s+(\w+)\s*\(([^)]*)\)\s*\{/g;
+            let match;
+            
+            while ((match = methodPattern.exec(code)) !== null) {
+                methods.push({
+                    name: match[4],
+                    returnType: match[3],
+                    params: match[5]
+                });
+            }
+            
+            return methods;
+        }
+
+        function generateBytecode(method) {
+            // Simulated bytecode generation
+            const opcodes = [
+                { offset: 0, opcode: 'aload_0', operand: '', comment: 'load this' },
+                { offset: 1, opcode: 'invokespecial', operand: '<init>', comment: 'call constructor' },
+                { offset: 4, opcode: 'aload_0', operand: '', comment: 'load this' },
+                { offset: 5, opcode: 'iconst_0', operand: '', comment: 'push 0' },
+                { offset: 6, opcode: 'putfield', operand: 'count:I', comment: 'set count field' },
+                { offset: 9, opcode: 'return', operand: '', comment: 'return void' }
+            ];
+            
+            // Add method-specific opcodes
+            if (method.name.includes('increment') || method.name.includes('add')) {
+                opcodes.splice(4, 0, 
+                    { offset: 4, opcode: 'aload_0', operand: '', comment: 'load this' },
+                    { offset: 5, opcode: 'dup', operand: '', comment: 'duplicate reference' },
+                    { offset: 6, opcode: 'getfield', operand: 'count:J', comment: 'get current value' },
+                    { offset: 9, opcode: 'lcmp', operand: '', comment: 'compare' }
+                );
+            }
+            
+            return opcodes;
+        }
+
+        function detectBytecodeIssues(method) {
+            const warnings = [];
+            
+            // Check for boxing
+            if (method.returnType === 'Integer' || method.returnType === 'Long') {
+                warnings.push('Potential boxing - consider returning primitive type');
+            }
+            
+            // Check for synchronization
+            if (method.name.includes('synchronized')) {
+                warnings.push('Synchronized method - may limit JIT inlining');
+            }
+            
+            return warnings;
+        }
+
+        function predictJITBehavior(code) {
+            const predictions = [];
+            
+            // Extract methods and predict JIT behavior
+            const methods = extractMethods(code);
+            
+            if (methods.length === 0) {
+                predictions.push({
+                    method: 'main',
+                    probability: 95,
+                    reason: 'Entry point - likely hot'
+                });
+                return predictions;
+            }
+            
+            methods.forEach(method => {
+                let probability = 50;
+                let reason = 'Unknown hotness';
+                
+                // Simple heuristics
+                if (method.name === 'main') {
+                    probability = 100;
+                    reason = 'Entry point - definitely hot';
+                } else if (method.name.includes('get') || method.name.includes('set')) {
+                    probability = 80;
+                    reason = 'Accessor methods - often inlined';
+                } else if (method.name.includes('increment') || method.name.includes('add')) {
+                    probability = 85;
+                    reason = 'Mutator methods - frequently called';
+                } else if (method.params.length > 4) {
+                    probability = 30;
+                    reason = 'Many parameters - harder to inline';
+                }
+                
+                predictions.push({
+                    method: method.name + '(' + method.params + ')',
+                    probability: probability,
+                    reason: reason
+                });
+            });
+            
+            return predictions;
+        }
+
+        // UI Rendering Functions
+        function renderResults(results) {
+            // Update badges
+            const totalIssues = results.gcPressure.length + results.lockFree.length + results.offHeap.length;
+            document.getElementById('overviewBadge').textContent = totalIssues;
+            document.getElementById('gcBadge').textContent = results.gcPressure.length;
+            document.getElementById('lockfreeBadge').textContent = results.lockFree.length;
+            document.getElementById('offheapBadge').textContent = results.offHeap.length;
+            document.getElementById('deepBadge').textContent = 
+                results.deepAnalysis.memoryLayout.length + 
+                results.deepAnalysis.bytecode.length + 
+                results.deepAnalysis.jit.length;
+
+            // Hide empty state
+            document.getElementById('emptyState').style.display = 'none';
+
+            // Render Overview
+            renderOverview(results);
+
+            // Render GC Pressure
+            renderSuggestions('tab-gc', results.gcPressure);
+
+            // Render Lock-Free
+            renderSuggestions('tab-lockfree', results.lockFree);
+
+            // Render Off-Heap
+            renderSuggestions('tab-offheap', results.offHeap);
+
+            // Render Deep Analysis
+            renderDeepAnalysis(results.deepAnalysis);
+        }
+
+        function renderOverview(results) {
+            const statsGrid = document.getElementById('statsGrid');
+            const totalIssues = results.gcPressure.length + results.lockFree.length + results.offHeap.length;
+            
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value critical">${results.gcPressure.filter(i => i.severity === 'critical').length}</div>
+                    <div class="stat-label">Critical</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value warning">${results.gcPressure.filter(i => i.severity === 'warning').length + results.lockFree.filter(i => i.severity === 'warning').length}</div>
+                    <div class="stat-label">Warnings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value info">${results.offHeap.filter(i => i.severity === 'info').length}</div>
+                    <div class="stat-label">Info</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value optimized">${results.deepAnalysis.jit.filter(j => j.probability > 70).length}</div>
+                    <div class="stat-label">Hot Methods</div>
+                </div>
+            `;
+
+            // Render top suggestions
+            const overviewSuggestions = document.getElementById('overviewSuggestions');
+            const allSuggestions = [
+                ...results.gcPressure,
+                ...results.lockFree,
+                ...results.offHeap
+            ].slice(0, 5);
+
+            overviewSuggestions.innerHTML = allSuggestions.map(s => 
+                createSuggestionCard(s)
+            ).join('');
+        }
+
+        function renderSuggestions(tabId, suggestions) {
+            const container = document.getElementById(tabId);
+            if (suggestions.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="height: 200px;">
+                        <div class="empty-icon">✓</div>
+                        <div class="empty-title">No Issues Found</div>
+                        <div class="empty-description">Great job! No ${tabId === 'tab-gc' ? 'GC pressure' : tabId === 'tab-lockfree' ? 'lock contention' : 'off-heap opportunities'} detected.</div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = suggestions.map(s => createSuggestionCard(s)).join('');
+            }
+        }
+
+        function createSuggestionCard(suggestion) {
+            return `
+                <div class="suggestion-card ${suggestion.severity}">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="severity-badge ${suggestion.severity}">${suggestion.severity}</span>
+                            ${suggestion.title}
+                        </div>
+                        <span class="card-meta">Line ${suggestion.line || 'N/A'}</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-description">${suggestion.description}</p>
+                        <div class="code-snippet">
+                            <span class="label">Current Code</span>
+                            <code>${escapeHtml(suggestion.code)}</code>
+                        </div>
+                        ${suggestion.suggestion ? `
+                        <div class="code-snippet" style="margin-top: 12px;">
+                            <span class="label">Suggested Fix</span>
+                            <code>${escapeHtml(suggestion.suggestion)}</code>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDeepAnalysis(deep) {
+            // Memory Layout
+            const memoryLayout = document.getElementById('memoryLayout');
+            if (deep.memoryLayout.length > 0) {
+                memoryLayout.innerHTML = deep.memoryLayout.map(layout => {
+                    const fieldsHtml = layout.fields.map(f => `
+                        <div class="memory-row">
+                            <div class="memory-label">${f.name} (${f.type})</div>
+                            <div class="memory-bar-container">
+                                <div class="memory-bar">
+                                    <div class="memory-segment data" style="width: ${f.size * 10}px;">${f.size}B</div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    return `
+                        <div class="memory-diagram">
+                            <h4 style="margin-bottom: 12px;">${layout.className} Object Layout</h4>
+                            <div class="memory-row">
+                                <div class="memory-label">Object Header</div>
+                                <div class="memory-bar-container">
+                                    <div class="memory-bar">
+                                        <div class="memory-segment header" style="width: ${layout.objectHeader * 10}px;">${layout.objectHeader}B</div>
+                                    </div>
+                                </div>
+                            </div>
+                            ${fieldsHtml}
+                            <div class="memory-row">
+                                <div class="memory-label">Padding</div>
+                                <div class="memory-bar-container">
+                                    <div class="memory-bar">
+                                        <div class="memory-segment padding" style="width: ${layout.padding * 10}px;">${layout.padding}B</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-color);">
+                                <strong>Total Object Size:</strong> ${layout.totalSize} bytes
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                memoryLayout.innerHTML = '<p style="color: var(--text-secondary);">No class definitions found for memory layout analysis.</p>';
+            }
+
+            // Bytecode
+            const bytecodeDisplay = document.getElementById('bytecodeDisplay');
+            if (deep.bytecode.length > 0) {
+                bytecodeDisplay.innerHTML = deep.bytecode.map(method => {
+                    const lines = method.bytecode.map(line => `
+                        <div class="bytecode-line ${line.comment.includes('boxing') ? 'bytecode-warning' : ''}">
+                            <span class="bytecode-offset">${line.offset}</span>
+                            <span class="bytecode-opcode">${line.opcode}</span>
+                            <span class="bytecode-operand">${line.operand}</span>
+                            <span class="bytecode-comment">// ${line.comment}</span>
+                        </div>
+                    `).join('');
+
+                    const warnings = method.warnings.map(w => 
+                        `<div style="color: var(--accent-secondary); margin-top: 8px;">⚠️ ${w}</div>`
+                    ).join('');
+
+                    return `
+                        <div class="jit-item">
+                            <div class="jit-header">
+                                <span class="jit-method">${method.name}()</span>
+                            </div>
+                            <div class="bytecode-block">
+                                ${lines}
+                            </div>
+                            ${warnings}
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                bytecodeDisplay.innerHTML = '<p style="color: var(--text-secondary);">No methods found for bytecode analysis.</p>';
+            }
+
+            // JIT Analysis
+            const jitAnalysis = document.getElementById('jitAnalysis');
+            if (deep.jit.length > 0) {
+                jitAnalysis.innerHTML = deep.jit.map(item => {
+                    const probClass = item.probability > 70 ? 'high' : item.probability > 40 ? 'medium' : 'low';
+                    return `
+                        <div class="jit-item">
+                            <div class="jit-header">
+                                <span class="jit-method">${item.method}</span>
+                                <div class="inline-probability">
+                                    <div class="probability-bar">
+                                        <div class="probability-fill ${probClass}" style="width: ${item.probability}%"></div>
+                                    </div>
+                                    <span class="probability-value" style="color: var(--accent-${probClass === 'high' ? 'tertiary' : probClass === 'medium' ? 'secondary' : 'primary'})">${item.probability}%</span>
+                                </div>
+                            </div>
+                            <p style="font-size: 12px; color: var(--text-secondary);">${item.reason}</p>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                jitAnalysis.innerHTML = '<p style="color: var(--text-secondary);">No methods found for JIT analysis.</p>';
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Sample Code Loader
+        function loadSampleCode() {
+            const sampleJava = `public class PerformanceTest {
+    private long count = 0;
+    private String result = "";
+    
+    public void increment() {
+        synchronized(this) {
+            count++;
+        }
+    }
+    
+    public String buildString(int n) {
+        for (int i = 0; i < n; i++) {
+            result += i;
+        }
+        return result;
+    }
+    
+    public Integer sum(Integer[] numbers) {
+        Integer sum = 0;
+        for (Integer num : numbers) {
+            sum += num;
+        }
+        return sum;
+    }
+}`;
+
+            const sampleCpp = `#include <vector>
+#include <map>
+#include <mutex>
+
+class DataProcessor {
+    long counter = 0;
+    std::mutex mtx;
+    std::vector<int> data;
+    
+public:
+    void process() {
+        std::lock_guard<std::mutex> lock(mtx);
+        counter++;
+    }
+    
+    void fillData(int n) {
+        for (int i = 0; i < n; i++) {
+            data.push_back(i);
+        }
+    }
+    
+    int* createLargeArray() {
+        int* arr = new int[100000];
+        return arr;
+    }
+};`;
+
+            const lang = languageSelect.value;
+            editor.setValue(lang === 'java' ? sampleJava : sampleCpp);
+        }
+
+        // Analyze Button Handler
+        analyzeBtn.addEventListener('click', function() {
+            const code = editor.getValue();
+            const language = languageSelect.value;
+
+            if (!code.trim()) {
+                alert('Please enter code to analyze');
+                return;
+            }
+
+            // Show loading state
+            analyzeBtn.classList.add('loading');
+            analyzeBtn.innerHTML = '<div class="spinner"></div><span>Analyzing...</span>';
+            editorPanel.classList.add('analyzing');
+
+            // Simulate analysis delay
+            setTimeout(() => {
+                const startTime = performance.now();
+                const results = analyzeCode(code, language);
+                const endTime = performance.now();
+
+                // Update footer stats
+                document.getElementById('analysisTime').textContent = (endTime - startTime).toFixed(0) + 'ms';
+                document.getElementById('complexity').textContent = code.split('\n').length + ' lines';
+                
+                const estMemory = results.deepAnalysis.memoryLayout[0]?.totalSize || 0;
+                document.getElementById('estMemory').textContent = estMemory > 0 ? estMemory + ' bytes' : '--';
+
+                // Render results
+                renderResults(results);
+
+                // Reset button state
+                analyzeBtn.classList.remove('loading');
+                analyzeBtn.innerHTML = '<span>Analyze Code</span>';
+                editorPanel.classList.remove('analyzing');
+            }, 800);
+        });
+
+        // Initialize on load
+        initEditor();
+        
+        // Set default sample
+        editor.setValue(`public class Example {
+    // Enter your Java or C++ code here
+    // Click "Load Sample" to see example code
+}`);
+    </script>
+</body>
+</html>
+
